@@ -66,19 +66,31 @@ export default function MyBusinessesTab({
 
   // change path on business select
   const handleClick = (business: Business) => {
+    const firstBranch = business.branches[0];
+
+    if (!firstBranch) return;
+
     const pathSegments = pathname.split("/");
 
-    // update current path with new business_slug
-    pathSegments[2] = business.slug;
-    // update current path with new branch_slug
-    pathSegments[3] = business.branches[0].slug;
+    // Replace the current branch slug
+    pathSegments[2] = firstBranch.slug;
 
-    // Reconstruct the new path
     const newPath = pathSegments.join("/");
 
+    // Determine the tenant hostname
+    const hostname = window.location.hostname;
+    const isLocalhost = hostname.endsWith(".localhost");
+
+    const businessHost = isLocalhost
+      ? `${business.slug}.localhost`
+      : `${business.slug}.menomaker.ir`;
+
+    // Preserve protocol and port
+    const newUrl = `${window.location.protocol}//${businessHost}${window.location.port ? `:${window.location.port}` : ""}${newPath}`;
+
     setName(business.name);
-    router.push(newPath);
-    setIsOpen(!isOpen);
+    window.location.assign(newUrl);
+    setIsOpen(false);
   };
 
   return (
