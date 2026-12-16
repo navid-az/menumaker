@@ -43,6 +43,9 @@ import { useTranslations } from "next-intl";
 //SVGs
 import { Lightbulb } from "lucide-react";
 
+//utils
+import { generateTempId } from "@/lib/generateTempId";
+
 //zod schemas
 const AssetRefSchema = z.object({
   id: z.number(),
@@ -163,7 +166,7 @@ export default function BuilderTest({
         home_title: "",
         home_subtitle: "",
         home_images: [],
-        frontend_only: { suggested_palette_enabled: true, temp_id: crypto.randomUUID() }
+        frontend_only: { suggested_palette_enabled: true, temp_id: generateTempId() }
       },
   });
 

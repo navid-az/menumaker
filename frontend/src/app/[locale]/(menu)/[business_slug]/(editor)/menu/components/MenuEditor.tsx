@@ -1,12 +1,13 @@
 "use client";
 
-import React from "react";
-
 //components
 import { useRouter, useSearchParams } from "next/navigation";
 import BuilderTest, {
   BuilderFormType,
 } from "@/app/[locale]/(creator)/builder/components/builder/BuilderTest";
+
+//utils
+import { generateTempId } from "@/lib/generateTempId";
 
 //types
 import { type Business } from "@/app/types/api/business";
@@ -48,7 +49,7 @@ export function MenuEditor({
     menu_sections: [],
     business: { ...businessData },
     global_styling: { color_palette: colorPalette, ...globalStylingData },
-    frontend_only: { suggested_palette_enabled: true, temp_id: crypto.randomUUID() },
+    frontend_only: { suggested_palette_enabled: true, temp_id: generateTempId() },
   };
   return (
     <BuilderTest

@@ -7,7 +7,9 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AssetPickerPopOver } from "./itemAdderButtons/AssetPickerPopOver";
-import { LinkAction } from "./itemAdderButtons/LinkAction";
+
+//utils
+import { generateTempId } from "@/lib/generateTempId";
 
 //libraries
 import * as z from "zod";
@@ -147,10 +149,10 @@ export default function ItemAdder({
       if (!isControlled) {
         dispatch({
           type: "ADD",
-          payload: { id: crypto.randomUUID(), name: text, asset: asset },
+          payload: { id: generateTempId(), name: text, asset: asset },
         });
       }
-      onChange?.([...value!, { id: crypto.randomUUID(), name: text, asset: asset }]);
+      onChange?.([...value!, { id: generateTempId(), name: text, asset: asset }]);
       //remove any error text
       setInputError("");
     }

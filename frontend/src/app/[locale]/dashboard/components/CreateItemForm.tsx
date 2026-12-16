@@ -58,6 +58,9 @@ import { createItem, updateItem } from "@/app/actions";
 //components
 import ImageUploader from "@/components/global/ImageUploader";
 
+//utils
+import { generateTempId } from "@/lib/generateTempId";
+
 //types
 import { MenuCategory, MenuItem } from "@/app/types/api/menu";
 import { useTranslations } from "next-intl";
@@ -75,7 +78,6 @@ const ItemImageSchema = z.object({
   id: z.number(),
   url: z.string(),
 });
-
 
 export function CreateItemForm({
   businessSlug,
@@ -99,6 +101,7 @@ export function CreateItemForm({
     price: z.coerce.number(),
     category: z.number({ required_error: "لطفا یک دسته را انتخاب کنید" }),
   });
+  const [tempId] = useState(() => generateTempId());
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -110,7 +113,7 @@ export function CreateItemForm({
         category: defaultValues.category,
         price: defaultValues.price || 0,
         item_images: defaultValues.item_images,
-        frontend_only: { temp_id: crypto.randomUUID() }
+        frontend_only: { temp_id: tempId }
       }
       : {
         scope: "all",
@@ -118,7 +121,7 @@ export function CreateItemForm({
         description: "",
         price: 0,
         item_images: [],
-        frontend_only: { temp_id: crypto.randomUUID() }
+        frontend_only: { temp_id: tempId }
       },
   });
 
