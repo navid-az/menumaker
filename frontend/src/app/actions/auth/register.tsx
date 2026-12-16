@@ -4,7 +4,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 //configs
-import { SERVER_API_BASE_URL } from "@/lib/config";
+import { SERVER_API_BASE_URL, APP_URL, APP_HOSTNAME } from "@/lib/config";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: APP_URL.startsWith("https://"),
+  sameSite: "lax" as const,
+  path: "/",
+  domain: `.${APP_HOSTNAME}`,
+};
 
 // Validate credentials(phoneNumber only) and generate an OTP
 // Email validation will be added later on
@@ -89,24 +97,28 @@ export async function createAuthCookies(
 ) {
   const cookieStore = await cookies();
 
-  cookieStore.set("access", access, {
-    httpOnly: true,
-  });
+  cookieStore.set("access", access, cookieOptions);
+  cookieStore.set("refresh", refresh, cookieOptions);
 
-  cookieStore.set("refresh", refresh, {
-    httpOnly: true,
-  });
-
-  redirect("/");
+  redirect(APP_URL);
 }
 
 // LogOut user
-//needs improvements !!!
 export async function logOut() {
-  (await cookies()).delete("access");
-  (await cookies()).delete("refresh");
+  const cookieStore = await cookies();
+
+  cookieStore.delete({
+    name: "access",
+    ...cookieOptions,
+  });
+
+  cookieStore.delete({
+    name: "refresh",
+    ...cookieOptions,
+  });
+
   verifyToken();
-  redirect("/");
+  redirect(APP_URL);
 }
 
 // Verify access token
@@ -146,11 +158,7 @@ export async function refreshToken() {
   console.log("new access:", data.access);
 
   // Set new access token
-  (await cookies()).set({
-    httpOnly: true,
-    name: "access",
-    value: data.access,
-  });
+  (await cookies()).set("access", data.access, cookieOptions);
   return { success: true, refreshed_token: data.access };
 }
 

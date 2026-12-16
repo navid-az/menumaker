@@ -1,5 +1,6 @@
 // The public URL of the Next.js app — used for shareable URLs, QR codes, emails, etc.
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://lvh.me:3000";
+export const APP_HOSTNAME = new URL(APP_URL).hostname;
 
 // Browser-facing — client components, goes through Nginx
 export const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api`;

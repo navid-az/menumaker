@@ -202,13 +202,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 
 # cors headers
-# NEEDS TO BE CHANGED
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-]
-
 CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^http://([a-z0-9-]+\.)?localhost:3000$",
+    r"^http://([a-z0-9-]+\.)?lvh\.me:3000$",
 ]
 
 # Django REST API

@@ -21,7 +21,7 @@ import {
 import { getBusinessUrl } from "@/lib/getBusinessUrl";
 
 //configs
-import { APP_URL } from "@/lib/config";
+import { APP_HOSTNAME, APP_URL } from "@/lib/config";
 
 //SVGs
 import {
@@ -62,10 +62,7 @@ export function UserProfile({
   function getBusinessHref(path: string) {
     if (!business) return path;
 
-    const targetHostname =
-      process.env.NODE_ENV === "development"
-        ? `${business.slug}.localhost`
-        : `${business.slug}.menomaker.ir`;
+    const targetHostname = `${business.slug}.${APP_HOSTNAME}`
 
     // Same business domain: preserve Next.js client-side navigation.
     if (currentHostname === targetHostname) {

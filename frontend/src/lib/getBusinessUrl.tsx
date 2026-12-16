@@ -8,5 +8,5 @@ export function getBusinessUrl(
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
     const platformUrl = new URL(APP_URL);
 
-    return `https://${businessSlug}.${platformUrl.host}${normalizedPath}`;
+    return `${platformUrl.protocol}//${businessSlug}.${platformUrl.host}${normalizedPath}`;
 }

@@ -19,6 +19,9 @@ import { ArrowLeft } from "lucide-react";
 import { type Business } from "@/app/types/api/business";
 import { _Translator } from "next-intl";
 
+//configs
+import { APP_HOSTNAME } from "@/lib/config";
+
 type MyBusinessesTabType = {
   position: string;
   businesses: Business[];
@@ -78,12 +81,7 @@ export default function MyBusinessesTab({
     const newPath = pathSegments.join("/");
 
     // Determine the tenant hostname
-    const hostname = window.location.hostname;
-    const isLocalhost = hostname.endsWith(".localhost");
-
-    const businessHost = isLocalhost
-      ? `${business.slug}.localhost`
-      : `${business.slug}.menomaker.ir`;
+    const businessHost = `${business.slug}.${APP_HOSTNAME}`;
 
     // Preserve protocol and port
     const newUrl = `${window.location.protocol}//${businessHost}${window.location.port ? `:${window.location.port}` : ""}${newPath}`;

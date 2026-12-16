@@ -1,10 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
+
+//libraries
 import * as jose from "jose";
 import createMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
 
+//functions
 import { routing } from "./i18n/routing";
-import { APP_URL, SERVER_API_BASE_URL } from "@/lib/config";
+
+//configs
+import { APP_URL, APP_HOSTNAME, SERVER_API_BASE_URL } from "@/lib/config";
 
 type JwtPayloadType = {
   token_type: string;
@@ -21,8 +25,6 @@ type JwtPayloadType = {
     }
   >;
 };
-
-const ROOT_DOMAIN = "menomaker.ir";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
@@ -57,11 +59,9 @@ function getBusinessSlug(request: NextRequest): string | null {
   // Remove the port and normalize the hostname.
   const hostname = host.split(":")[0].toLowerCase();
 
-  const suffix = hostname.endsWith(`.${ROOT_DOMAIN}`)
-    ? `.${ROOT_DOMAIN}`
-    : process.env.NODE_ENV === "development" && hostname.endsWith(".localhost")
-      ? ".localhost"
-      : null;
+  const suffix = hostname.endsWith(`.${APP_HOSTNAME}`)
+    ? `.${APP_HOSTNAME}`
+    : null;
 
   if (!suffix) return null;
 
@@ -136,7 +136,7 @@ function isProtected(pathname: string): boolean {
 }
 
 function getRegisterUrl(request: NextRequest): URL {
-  const platformOrigin = APP_URL || `https://${ROOT_DOMAIN}`;
+  const platformOrigin = APP_URL || `https://${APP_HOSTNAME}`;
 
   return new URL("/register", platformOrigin);
 }

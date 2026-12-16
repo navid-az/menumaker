@@ -25,7 +25,7 @@ const nextConfig = {
       },
     },
   },
-  allowedDevOrigins: ["*.localhost"],
+  allowedDevOrigins: ["lvh.me", "*.lvh.me"],
   images: {
     dangerouslyAllowLocalIP: true, // Accept media assets from localhost (DEV only)
     remotePatterns: [
