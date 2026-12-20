@@ -12,7 +12,7 @@ import { type BuilderFormType } from "./[locale]/(creator)/builder/components/bu
 import { type MenuItem } from "./types/api/menu";
 
 //configs
-import { SERVER_API_BASE_URL } from "@/lib/config";
+import { SERVER_API_BASE_URL, APP_HOSTNAME } from "@/lib/config";
 
 // Pulls a readable message out of DRF's validation error shape, which
 // returns field-keyed arrays (e.g. {"non_field_errors": ["Maximum of..."]})
@@ -628,8 +628,10 @@ export async function deleteImage(assetId: number) {
 // Set cookie for localization
 export async function setLocaleCookie(locale: 'en' | 'fa') {
   const store = await cookies();
+
   store.set('NEXT_LOCALE', locale, {
     path: '/',
+    domain: `.${APP_HOSTNAME}`,
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
   });
