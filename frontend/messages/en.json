@@ -133,6 +133,11 @@
       ]
     }
   },
+  "404": {
+    "404": "404",
+    "message": "Page Not Found",
+    "button": "Return To Home"
+  },
   "pricing": {
     "title": "Plans",
     "description": "Flexible plans tailored to the size and needs of your business",
