@@ -6,7 +6,6 @@ import { motion } from "motion/react";
 
 //components
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -33,15 +32,15 @@ import {
 import { cn } from "@/lib/utils";
 import { _Translator, useTranslations, useLocale } from "next-intl";
 
-//actions
-import { deleteTable } from "@/app/actions";
-
 //hooks
 import { progressType, useActiveTimer } from "@/app/hooks/useActiveTimer";
 import { useDeferredNow } from "@/app/hooks/useDeferredNow";
 
 //configs
 import { APP_URL } from "@/lib/config";
+
+//functions
+import { getBusinessUrl } from "@/lib/getBusinessUrl";
 
 // types
 import { type Table } from "@/app/types/api/business";
@@ -366,7 +365,7 @@ function QRCodeView({
   tableCode?: string;
   isMockup?: boolean
 }) {
-  const URL = businessSlug && branchSlug && tableCode ? `${APP_URL}/${businessSlug}/menu?branch=${branchSlug}&t=${tableCode}` : APP_URL
+  const URL = businessSlug && branchSlug && tableCode ? getBusinessUrl(businessSlug, `/menu?branch=${branchSlug}&t=${tableCode}`) : APP_URL
 
   return (
     <div className="flex items-center justify-center w-full h-full">

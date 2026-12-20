@@ -11,11 +11,11 @@ import { useTranslations } from "next-intl";
 //SVGs
 import { LoaderCircle } from "lucide-react";
 
-//configs
-import { APP_URL } from "@/lib/config";
-
 //types
 import { type Business } from "@/app/types/api/business";
+
+//functions
+import { getBusinessUrl } from "@/lib/getBusinessUrl";
 
 export default function SuccessPage({
   newBusiness,
@@ -23,6 +23,8 @@ export default function SuccessPage({
   newBusiness: Business | null;
 }) {
   const t = useTranslations('builder.successPage')
+
+  const QRURL = newBusiness?.slug ? getBusinessUrl(newBusiness.slug, `/menu?branch=${newBusiness?.branches[0].slug}`) : ''
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center">
@@ -43,31 +45,34 @@ export default function SuccessPage({
           </p>
         </div>
         {newBusiness?.slug ? (
-          <QrCodeGenerator
-            url={`${APP_URL}/${newBusiness.slug}/menu`}
-          ></QrCodeGenerator>
+          <div className="flex w-full flex-col items-center justify-center gap-9 px-4">
+            <QrCodeGenerator
+              url={QRURL}
+            ></QrCodeGenerator>
+            <div className="flex gap-4 justify-between w-full max-w-sm rtl:flex-row-reverse">
+              <Button
+                disabled
+                className="flex-1 transition-all font-normal hover:scale-105 scale-pro bg-soft-blue text-royal-green duration-300 border-sad-blue border-2 hover:border-royal-green"
+              >
+                {t("buttons.edit")}
+              </Button>
+              <Button
+                disabled={!newBusiness?.slug}
+                className="flex-1 transition-all font-normal hover:scale-105 scale-pro duration-300 border-2 bg-royal-green border-royal-green text-soft-blue"
+                asChild
+              >
+                <Link
+                  href={getBusinessUrl(newBusiness?.slug, `/dashboard/${newBusiness?.branches[0].slug}/data/items`)}
+                >
+                  {t("buttons.continue")}
+                </Link>
+              </Button>
+            </div>
+          </div>
         ) : (
           <LoaderCircle className="animate-spin w-14 h-14"></LoaderCircle>
         )}
-        <div className="flex gap-4 justify-between w-full max-w-sm rtl:flex-row-reverse">
-          <Button
-            disabled
-            className="flex-1 transition-all font-normal hover:scale-105 scale-pro bg-soft-blue text-royal-green duration-300 border-sad-blue border-2 hover:border-royal-green"
-          >
-            {t("buttons.edit")}
-          </Button>
-          <Button
-            disabled={!newBusiness?.slug}
-            className="flex-1 transition-all font-normal hover:scale-105 scale-pro duration-300 border-2 bg-royal-green border-royal-green text-soft-blue"
-            asChild
-          >
-            <Link
-              href={`/dashboard/${newBusiness?.slug}/${newBusiness?.branches[0].slug}/data/items`}
-            >
-              {t("buttons.continue")}
-            </Link>
-          </Button>
-        </div>
+
       </div>
     </div>
   );
