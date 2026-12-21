@@ -33,8 +33,10 @@ export default async function MenuLayout(props: {
   const globalStyling = await getGlobalStyling(params.business_slug);
 
   return (
-    <div>
-      <MenuWrapper config={globalStyling}>{props.children}</MenuWrapper>
+    <div className="h-screen flex items-center justify-center overflow-hidden bg-gray-100 md:py-6">
+      <MenuWrapper config={globalStyling}>
+        {props.children}
+      </MenuWrapper>
     </div>
   );
 }

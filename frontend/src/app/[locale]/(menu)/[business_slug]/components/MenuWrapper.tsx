@@ -23,7 +23,7 @@ export default function MenuWrapper({
 
   return (
     <div
-      className="h-screen bg-(--bg)"
+      className="w-full md:max-w-107.5 border border-(--tertiary) rounded-(--radius-preview) h-full hide-scrollbar md:max-h-225 min-h-0 overflow-y-auto overscroll-contain bg-(--bg)"
       style={styleVars as React.CSSProperties}
     >
       {children}

@@ -210,7 +210,7 @@ export default function Page() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="flex px-4 sm:px-20 lg:px-16 xl:px-12 flex-6/12 flex-shrink items-center overflow-hidden"
+        className="flex px-4 sm:px-20 lg:px-16 xl:px-12 flex-6/12 shrink items-center overflow-hidden"
       >
         <Slider validSections={sections}>
           <SliderHeader>
