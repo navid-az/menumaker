@@ -59,6 +59,8 @@ function getBusinessSlug(request: NextRequest): string | null {
   // Remove the port and normalize the hostname.
   const hostname = host.split(":")[0].toLowerCase();
 
+  // Extract a business slug only from a direct subdomain of the platform domain.
+  // The root domain and reserved subdomains are not treated as business tenants.
   const suffix = hostname.endsWith(`.${APP_HOSTNAME}`)
     ? `.${APP_HOSTNAME}`
     : null;
@@ -74,33 +76,28 @@ function getBusinessSlug(request: NextRequest): string | null {
   return subdomain;
 }
 
+function isDashboardPath(pathname: string): boolean {
+  return pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+}
+
 function resolveTenantPath(
   pathname: string,
   businessSlug: string,
 ): string | null {
-  // Dashboard:
-  // /dashboard/niavaran-1-1/liveManagement/all
-  // becomes:
-  // /dashboard/lamiz/niavaran-1-1/liveManagement/all
+  // Dashboard routes use the business slug from the subdomain.
+  // The slug is injected into the internal App Router path because
+  // the existing dashboard route structure still expects it.
 
   if (pathname === "/dashboard") {
     return null;
   }
 
   if (pathname.startsWith("/dashboard/")) {
-    const segments = pathname.split("/").filter(Boolean);
-
-    // Already contains the business slug. Don't inject it twice.
-    if (segments[1] === businessSlug) return null;
-
     return `/dashboard/${businessSlug}${pathname.slice("/dashboard".length)}`;
   }
 
-  // Public menu and business editor routes:
-  // /home  -> /lamiz/home
-  // /menu  -> /lamiz/menu
-  // /orders -> /lamiz/orders
-  // /update -> /lamiz/update
+  // Map tenant-facing URLs to their existing internal App Router routes.
+  // The business slug is injected internally and is not part of the public URL.
 
   if (pathname === "/") {
     return `/${businessSlug}/home`;
@@ -146,38 +143,50 @@ function isRedirect(response: NextResponse): boolean {
 }
 
 export default async function proxy(request: NextRequest) {
-  console.log("[HOST DEBUG]", {
-    url: request.url,
-    nextUrlHost: request.nextUrl.host,
-    nextUrlHostname: request.nextUrl.hostname,
-    hostHeader: request.headers.get("host"),
-    forwardedHost: request.headers.get("x-forwarded-host"),
-  });
+  // console.log("[HOST DEBUG]", {
+  //   url: request.url,
+  //   nextUrlHost: request.nextUrl.host,
+  //   nextUrlHostname: request.nextUrl.hostname,
+  //   hostHeader: request.headers.get("host"),
+  //   forwardedHost: request.headers.get("x-forwarded-host"),
+  // });
+
   const businessSlug = getBusinessSlug(request);
+  const pathname = request.nextUrl.pathname;
 
-  console.log("[TENANT DEBUG]", {
-    hostname: request.nextUrl.hostname,
-    pathname: request.nextUrl.pathname,
-    businessSlug,
-  });
+  // console.log("[TENANT DEBUG]", {
+  //   hostname: request.nextUrl.hostname,
+  //   pathname,
+  //   businessSlug,
+  // });
 
-  if (businessSlug) {
-    const internalPath = resolveTenantPath(
-      request.nextUrl.pathname,
-      businessSlug,
-    );
+  // Dashboard URLs are tenant-specific and must always be accessed through
+  // their business subdomain. Legacy business-slug path URLs are rejected.
+  if (isDashboardPath(pathname)) {
+    const segments = pathname.split("/").filter(Boolean);
 
-    console.log("[TENANT REWRITE]", {
-      internalPath,
-    });
+    // Reject dashboard access through the platform root domain.
+    if (!businessSlug) {
+      request.nextUrl.pathname = "/__invalid_dashboard_route__";
+    }
+    // Reject the legacy URL format: /dashboard/{businessSlug}/{branchSlug}/...
+    else if (segments[1] === businessSlug) {
+      request.nextUrl.pathname = "/__invalid_dashboard_route__";
+    }
+    // Rewrite the tenant URL to the existing internal dashboard route.
+    else if (pathname !== "/dashboard") {
+      request.nextUrl.pathname = resolveTenantPath(pathname, businessSlug)!;
+    }
+  } else if (businessSlug) {
+    // Resolve public menu and editor URLs using the tenant subdomain.
+    const internalPath = resolveTenantPath(pathname, businessSlug);
 
     if (internalPath) {
       request.nextUrl.pathname = internalPath;
     }
   }
 
-  console.log("[FINAL PROXY PATH]", request.nextUrl.pathname);
-
+  // console.log("[FINAL PROXY PATH]", request.nextUrl.pathname);
   let authResponse: NextResponse | null = null;
 
   if (isProtected(request.nextUrl.pathname)) {
