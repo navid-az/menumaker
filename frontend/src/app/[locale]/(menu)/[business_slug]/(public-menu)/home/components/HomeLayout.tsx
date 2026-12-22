@@ -176,7 +176,7 @@ export default function HomeLayout({
             </div>
           ) : (
             <Link className="ltr:space-y-4"
-              href={`/${businessSlug}/menu?branch=${branchSlug}&t=${tableCode}`}
+              href={`/menu?branch=${branchSlug}&t=${tableCode}`}
             >
               <span className="-rotate-90 transform text-xl">{t('buttons.enterMenu')}</span>
               <div className="text-4xl">↓</div>

@@ -1,10 +1,15 @@
-import React from "react";
+'use client'
+
+import React, { useState } from "react";
 
 //types
 import { type MenuGlobalStyling } from "@/app/types/api/menu";
 
 //utils
 import { generateStyleVars } from "../utilities/styleVars";
+
+//components
+import { MenuProvider } from "./MenuContext";
 
 export default function MenuWrapper({
   children,
@@ -21,12 +26,19 @@ export default function MenuWrapper({
   ];
   const styleVars = generateStyleVars(colors, config.border_radius);
 
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
   return (
     <div
-      className="w-full md:max-w-107.5 border border-(--tertiary) rounded-(--radius-preview) h-full hide-scrollbar md:max-h-225 min-h-0 overflow-y-auto overscroll-contain bg-(--bg)"
+      ref={setContainer}
+      className="relative transform-gpu w-full md:max-w-107.5 h-full md:max-h-225 min-h-0 overflow-hidden md:border md:border-(--tertiary) md:rounded-(--radius-preview) bg-(--bg)"
       style={styleVars as React.CSSProperties}
     >
-      {children}
+      <MenuProvider container={container}>
+        <div className="relative w-full h-full overflow-y-auto overscroll-contain hide-scrollbar">
+          {children}
+        </div>
+      </MenuProvider>
     </div>
   );
 }

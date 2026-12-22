@@ -3,17 +3,24 @@
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
-import { usePreviewContainer } from "@/app/[locale]/(creator)/builder/components/preview/PreviewContext";
-
+//functions
 import { cn } from "@/lib/utils";
+
+//hooks
+import { useMenuContainer } from "@/app/[locale]/(menu)/[business_slug]/components/MenuContext";
+import { usePreviewContainer } from "@/app/[locale]/(creator)/builder/components/preview/PreviewContext";
 
 const Drawer = ({
   shouldScaleBackground = true,
   container,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => {
-  const contextContainer = usePreviewContainer(); // Undefined outside PreviewProvider
-  const finalContainer = container || contextContainer || undefined; // Fallback to body if undefined
+
+  //decide the container of the drawer
+  const menuContainer = useMenuContainer();
+  const previewContainer = usePreviewContainer();
+
+  const finalContainer = container || menuContainer || previewContainer || undefined;
 
   return (
     <DrawerPrimitive.Root

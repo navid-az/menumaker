@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 
 //components
 import MenuLayout from "@/app/[locale]/(menu)/[business_slug]/components/MenuLayout";
@@ -458,15 +458,17 @@ export default function MenuPreview() {
     }
   }
 
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
   return (
     <div
-      ref={screenRef}
+      ref={setContainer}
       style={styleVars as React.CSSProperties}
       className="relative items-center flex h-screen overflow-hidden w-[450px] scale-[90%] rounded-(--radius-preview) border-4 border-(--tertiary) transition-all duration-300"
     >
       <div className="relative bg-(--bg) w-full h-full overflow-y-scroll overflow-hidden hide-scrollbar">
         <PreviewProvider
-          container={screenRef.current}
+          container={container}
           setActivePage={setActivePage}
         >
           {renderActivePage()}
